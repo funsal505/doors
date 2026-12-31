@@ -681,10 +681,10 @@ function shell(rm,exitX){
   rm.startWall=wallWithHole(rm,D/2,0,true,rm.n===1?1.95:.66);
   rm.exitWall=wallWithHole(rm,-D/2,exitX,false);
   const bp=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.7),MB(0x000000));
-  bp.position.set(0,1.35,D/2+.35);bp.rotation.y=Math.PI;if(rm.n!==1)rm.startWall.add(bp);
+  bp.position.set(0,1.35,D/2+.35);bp.rotation.y=Math.PI;bp.visible=false;if(rm.n!==1)rm.startWall.add(bp);
   if(rm.n>=100){
     const bp2=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.7),MB(0x000000));
-    bp2.position.set(exitX,1.35,-D/2-.35);rm.exitWall.add(bp2);
+    bp2.position.set(exitX,1.35,-D/2-.35);bp2.visible=false;rm.exitWall.add(bp2);
   }
   for(let z=-D/2+1.5;z<D/2;z+=3.5)mesh(BX(W,.22,.3),M.wood,0,H-.11,z,g);
   if(rm.type!=='dark'&&rm.type!=='lib')for(const s of[-1,1])for(let z=-D/2+3;z<D/2-1;z+=4){
@@ -5426,6 +5426,7 @@ function breakFakeKey(label){
  nz(.16,'highpass',3800,2,.26);toast('Sahte anahtar kırıldı.');
 }
 function syncPreviousDoor(d){
+ if(d===RM?.exitDoor&&NRM?.entryMask)NRM.entryMask.visible=!d.open;
  if(d!==RM?.startDoor)return;
  const back=chain.get(RM.n-1)?.exitDoor;if(!back)return;
  back.open=!!d.open;back.locked=!!d.locked;
@@ -5454,6 +5455,11 @@ useDoor=d=>{
 };
 const interactBeforeFake=interact;
 interact=()=>{if(!P.hide&&hov?.item==='fakekey'){collectLoose(hov);return}interactBeforeFake()};
+const stepBeforeDoorRoomMask=step;
+step=(dt,t)=>{
+ stepBeforeDoorRoomMask(dt,t);
+ if(NRM?.entryMask&&RM?.exitDoor)NRM.entryMask.visible=!RM.exitDoor.open;
+};
 const hintColors=new Map();
 function tickKeyHints(dt){
  for(let i=keyBreaks.length-1;i>=0;i--){
